@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>瑞博 RaeBo — 品牌视觉识别系统</title>
+  <style>
+    /* ========== Reset & Base ========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --gold: #C9A96E;
+      --gold-light: #E8D5B0;
+      --gold-dark: #A07D3F;
+      --dark: #1A1A1A;
+      --dark-soft: #2A2A2A;
+      --gray: #888888;
+      --gray-light: #CCCCCC;
+      --white: #FFFFFF;
+      --off-white: #F5F5F7;
+      --bg: #FAFAF7;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== Typography ========== */
+    h1, h2, h3, h4 {
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* ========== Navigation ========== */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      padding: 0 48px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: box-shadow 0.3s;
+    }
+    .nav.scrolled { box-shadow: 0 2px 24px rgba(0,0,0,0.06); }
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--dark);
+      letter-spacing: 2px;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--gray);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1.5px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--dark); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ========== Hero ========== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 120px 48px 80px;
+      background: url('assets/images/hero-bg.png') center center / cover no-repeat;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 0;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,110,0.08) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero > * {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-badge {
+      display: inline-block;
+      border: 1px solid rgba(201,169,110,0.4);
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 6px 20px;
+      border-radius: 100px;
+      margin-bottom: 40px;
+    }
+    .hero h1 {
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 700;
+      letter-spacing: 8px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      margin-bottom: 60px;
+      font-weight: 300;
+    }
+    .hero-logo-preview {
+      margin-top: 40px;
+      padding: 60px;
+      border: 1px solid rgba(201,169,110,0.15);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(10px);
+    }
+    .hero-logo-preview img {
+      max-width: 480px;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 0 40px rgba(201,169,110,0.2));
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.3);
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    .scroll-hint-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, rgba(201,169,110,0.6), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+
+    /* ========== Sections ========== */
+    .section {
+      padding: 120px 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .section-header {
+      margin-bottom: 72px;
+    }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      font-size: 16px;
+      color: var(--gray);
+      max-width: 560px;
+      line-height: 1.8;
+    }
+
+    /* ========== Logo Showcase ========== */
+    .logo-showcase { background: white; }
+    
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    
+    .logo-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s;
+      cursor: pointer;
+    }
+    .logo-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.12);
+    }
+    .logo-card-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      min-height: 280px;
+    }
+    .logo-card-preview img {
+      max-width: 100%;
+      max-height: 160px;
+      object-fit: contain;
+      transition: transform 0.4s;
+    }
+    .logo-card:hover .logo-card-preview img {
+      transform: scale(1.05);
+    }
+    .logo-card-info {
+      padding: 24px 28px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+      background: white;
+    }
+    .logo-card-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 4px;
+    }
+    .logo-card-desc {
+      font-size: 12px;
+      color: var(--gray);
+      letter-spacing: 0.5px;
+    }
+
+    /* Card color variants */
+    .card-dark .logo-card-preview { background: var(--dark); }
+    .card-soft .logo-card-preview { background: #F0EDE8; }
+    .card-gold .logo-card-preview { 
+      background: linear-gradient(135deg, #2A2530 0%, #1A1A1A 100%);
+    }
+    .card-white .logo-card-preview { background: white; border: 1px solid #EEEEEE; }
+
+    /* ========== Icon Showcase ========== */
+    .icon-showcase { background: var(--off-white); }
+    
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+    }
+    
+    .icon-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 32px 36px;
+      background: white;
+      border-radius: 20px;
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+    .icon-card {
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  box-shadow 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .icon-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 24px 56px rgba(0,0,0,0.12);
+    }
+    .icon-card-img img {
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .icon-card:hover .icon-card-img img {
+      transform: scale(1.12);
+    }
+    .icon-card:nth-child(1) { transition-delay: 0ms; }
+    .icon-card:nth-child(2) { transition-delay: 120ms; }
+    .icon-card:nth-child(3) { transition-delay: 240ms; }
+    .icon-card:nth-child(4) { transition-delay: 360ms; }
+    .icon-card-img {
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      border-radius: 24px;
+      transition: transform 0.3s;
+    }
+    .icon-card:hover .icon-card-img { transform: scale(1.08); }
+    .icon-card-img img { max-width: 80%; max-height: 80%; object-fit: contain; }
+    
+    .icon-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .icon-card-type {
+      font-size: 11px;
+      color: var(--gray);
+      letter-spacing: 1px;
+    }
+
+    /* ========== Design Specs ========== */
+    .specs-showcase { background: white; }
+    
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 32px;
+    }
+    
+    .spec-card {
+      padding: 40px;
+      border-radius: 20px;
+      border: 1px solid rgba(0,0,0,0.06);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .spec-card:hover {
+      border-color: rgba(201,169,110,0.3);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.04);
+    }
+    .spec-card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, rgba(201,169,110,0.1), rgba(201,169,110,0.05));
+    }
+    .spec-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 16px;
+    }
+    .spec-card-content {
+      font-size: 14px;
+      color: var(--gray);
+      line-height: 1.9;
+    }
+    .spec-card-content strong {
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    /* Color Palette */
+    .color-palette {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .color-swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .color-dot {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+    .color-dot:hover { transform: scale(1.15); }
+    .color-meta {
+      text-align: center;
+    }
+    .color-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--dark);
+      letter-spacing: 0.5px;
+    }
+    .color-hex {
+      font-size: 10px;
+      color: var(--gray);
+      font-family: "SF Mono", "Fira Code", monospace;
+      letter-spacing: 0.5px;
+    }
+
+    /* Typography Spec */
+    .type-spec {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .type-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    .type-preview {
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .type-size {
+      font-size: 12px;
+      color: var(--gray);
+      font-family: "SF Mono", "Fira Code", monospace;
+    }
+
+    /* ========== Mockups ========== */
+    .mockup-showcase { background: var(--off-white); }
+    
+    .mockup-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+    .mockup-card {
+      border-radius: 20px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      transition: transform 0.4s, box-shadow 0.4s;
+    }
+    .mockup-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.1);
+    }
+    .mockup-card-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      background: #F5F5F5;
+    }
+    .mockup-card-body { padding: 28px 32px; }
+    .mockup-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .mockup-card-desc {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* ========== Usage Guidelines ========== */
+    .guidelines-showcase { background: white; }
+    
+    .guideline-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .guideline-item {
+      display: flex;
+      gap: 20px;
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.06);
+      transition: border-color 0.3s;
+    }
+    .guideline-item:hover { border-color: rgba(201,169,110,0.3); }
+    .guideline-num {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .guideline-text h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .guideline-text p {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.7;
+    }
+
+    /* ========== Footer ========== */
+    .footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.4);
+      padding: 64px 48px;
+      text-align: center;
+    }
+    .footer-logo {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .footer p {
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    /* ========== Animations ========== */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== Responsive ========== */
+    @media (max-width: 768px) {
+      .nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 120px 24px 80px; }
+      .hero-logo-preview { padding: 32px; }
+      .section { padding: 80px 24px; }
+      .logo-grid, .icon-grid { grid-template-columns: 1fr; }
+      .specs-grid { grid-template-columns: 1fr; }
+      .color-palette { justify-content: center; }
+    }
+
+    /* ========== Image Modal ========== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      cursor: zoom-out;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-overlay img {
+      max-width: 80vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav-logo">Rae<span>Bo</span></div>
+    <ul class="nav-links">
+      <li><a href="#logo">Logo</a></li>
+      <li><a href="#icon">Icon</a></li>
+      <li><a href="#specs">设计规范</a></li>
+      <li><a href="#mockups">应用展示</a></li>
+      <li><a href="#guidelines">使用规范</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">Brand Identity System</div>
+    <h1>瑞博</h1>
+    <p class="hero-sub">RaeBo — Visual Identity</p>
+    <div class="hero-logo-preview">
+      <img src="assets/images/logo-gold.png" alt="RaeBo Logo Gold">
+    </div>
+    <div class="scroll-hint">
+      <span>SCROLL</span>
+      <div class="scroll-hint-line"></div>
+    </div>
+  </section>
+
+  <!-- Logo Showcase -->
+  <section class="section logo-showcase" id="logo">
+    <div class="section-header fade-up">
+      <p class="section-label">Logo System</p>
+      <h2 class="section-title">标志设计</h2>
+      <p class="section-desc">瑞博 RaeBo 标志以英文 RaeBo 为核心，结合中文「瑞博」展现品牌的国际化与本土化双重特质。</p>
+    </div>
+    <div class="logo-grid">
+      
+      <div class="logo-card card-dark fade-up" onclick="openModal('assets/images/logo-gold.png')">
+        <div class="logo-card-preview">
+          <img src="assets/images/logo-gold.png" alt="Golden Text">
+        </div>
+        <div class="logo-card-info">
+          <p class="logo-card-name">金色字版</p>
+          <p class="logo-card-desc">Gold Text · 主标志</p>
+        </div>
+      </div>
+
+      <div class="logo-card card-dark fade-up" onclick="openModal('assets/images/logo-gold-outline.png')">
+        <div class="logo-card-preview">
+          <img src="assets/images/logo-gold-outline.png" alt="Gold Outline">
+        </div>
+        <div class="logo-card-info">
+          <p class="logo-card-name">金色描边版</p>
+          <p class="logo-card-desc">Gold Outline · 装饰用途</p>
+        </div>
+      </div>
+
+      <div class="logo-card card-white fade-up" onclick="openModal('assets/images/logo-gray.png')">
+        <div class="logo-card-preview">
+          <img src="assets/images/logo-gray.png" alt="Gray Text">
+        </div>
+        <div class="logo-card-info">
+          <p class="logo-card-name">灰色字版</p>
+          <p class="logo-card-desc">Gray Text · 单色应用</p>
+        </div>
+      </div>
+
+      <div class="logo-card card-dark fade-up" onclick="openModal('assets/images/logo-white.png')">
+        <div class="logo-card-preview">
+          <img src="assets/images/logo-white.png" alt="White Text">
+        </div>
+        <div class="logo-card-info">
+          <p class="logo-card-name">白色字版</p>
+          <p class="logo-card-desc">White Text · 深色背景</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Icon Showcase -->
+  <section class="section icon-showcase" id="icon">
+    <div class="section-header fade-up">
+      <p class="section-label">Icon System</p>
+      <h2 class="section-title">图标设计</h2>
+      <p class="section-desc">品牌图标提供多种底色与透明版本，适应不同场景的应用需求。</p>
+    </div>
+    <div class="icon-grid">
+      
+      <div class="icon-card fade-up" onclick="openModal('assets/images/icon-r-filled.png')">
+        <div class="icon-card-img" style="background: var(--dark); border-radius: 50%;">
+          <img src="assets/images/icon-r-filled.png" alt="R Icon Filled">
+        </div>
+        <p class="icon-card-name">R Icon · 底色版</p>
+        <p class="icon-card-type">Rounded · Dark BG</p>
+      </div>
+
+      <div class="icon-card fade-up" onclick="openModal('assets/images/icon-raibo-filled.png')">
+        <div class="icon-card-img" style="background: var(--dark); border-radius: 12px;">
+          <img src="assets/images/icon-raibo-filled.png" alt="RaeBo Icon Filled">
+        </div>
+        <p class="icon-card-name">瑞博 Icon · 底色版</p>
+        <p class="icon-card-type">Square · Dark BG</p>
+      </div>
+
+      <div class="icon-card fade-up" onclick="openModal('assets/images/icon-r-transparent.png')">
+        <div class="icon-card-img" style="background: #F0EDE8; border-radius: 50%;">
+          <img src="assets/images/icon-r-transparent.png" alt="R Icon Transparent">
+        </div>
+        <p class="icon-card-name">R Icon · 透明版</p>
+        <p class="icon-card-type">Transparent · PNG</p>
+      </div>
+
+      <div class="icon-card fade-up" onclick="openModal('assets/images/icon-raibo-transparent.png')">
+        <div class="icon-card-img" style="background: #F0EDE8; border-radius: 12px;">
+          <img src="assets/images/icon-raibo-transparent.png" alt="RaeBo Icon Transparent">
+        </div>
+        <p class="icon-card-name">瑞博 Icon · 透明版</p>
+        <p class="icon-card-type">Transparent · PNG</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Design Specifications -->
+  <section class="section specs-showcase" id="specs">
+    <div class="section-header fade-up">
+      <p class="section-label">Design Specifications</p>
+      <h2 class="section-title">设计规范</h2>
+      <p class="section-desc">品牌视觉识别系统设计规范，确保跨平台、跨媒介的视觉一致性。</p>
+    </div>
+    <div class="specs-grid">
+      
+      <!-- Color -->
+      <div class="spec-card fade-up">
+        <div class="spec-card-icon">🎨</div>
+        <h3 class="spec-card-title">品牌色彩</h3>
+        <div class="color-palette">
+          <div class="color-swatch">
+            <div class="color-dot" style="background: #C9A96E;" title="#C9A96E"></div>
+            <div class="color-meta">
+              <p class="color-name">品牌金</p>
+              <p class="color-hex">#C9A96E</p>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-dot" style="background: #1A1A1A;" title="#1A1A1A"></div>
+            <div class="color-meta">
+              <p class="color-name">深空黑</p>
+              <p class="color-hex">#1A1A1A</p>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-dot" style="background: #F5F5F7; border: 1px solid #E0E0E0;" title="#F5F5F7"></div>
+            <div class="color-meta">
+              <p class="color-name">云石灰</p>
+              <p class="color-hex">#F5F5F7</p>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-dot" style="background: #FFFFFF; border: 1px solid #E0E0E0;" title="#FFFFFF"></div>
+            <div class="color-meta">
+              <p class="color-name">纯白</p>
+              <p class="color-hex">#FFFFFF</p>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-dot" style="background: #15457A;" title="#15457A"></div>
+            <div class="color-meta">
+              <p class="color-name">深海蓝</p>
+              <p class="color-hex">#15457A</p>
+            </div>
+          </div>
+          <div class="color-swatch">
+            <div class="color-dot" style="background: #C7222D;" title="#C7222D"></div>
+            <div class="color-meta">
+              <p class="color-name">朱砂红</p>
+              <p class="color-hex">#C7222D</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="spec-card fade-up">
+        <div class="spec-card-icon">✏️</div>
+        <h3 class="spec-card-title">字体规范</h3>
+        <div class="type-spec">
+          <div class="type-row">
+            <span class="type-preview" style="font-size: 32px; letter-spacing: 4px;">RaeBo</span>
+            <span class="type-size">Display / 32pt+</span>
+          </div>
+          <div class="type-row">
+            <span class="type-preview" style="font-size: 20px; letter-spacing: 2px;">瑞博 RaeBo</span>
+            <span class="type-size">Heading / 20pt</span>
+          </div>
+          <div class="type-row">
+            <span class="type-preview" style="font-size: 14px; letter-spacing: 1px;">瑞博科技 · RaeBo Tech</span>
+            <span class="type-size">Body / 14pt</span>
+          </div>
+        </div>
+        <p style="margin-top: 20px; font-size: 12px; color: var(--gray); line-height: 1.8;">
+          <strong>推荐字体：</strong><br>
+          中文：PingFang SC / Noto Sans SC / 思源黑体<br>
+          英文：Inter / SF Pro Display / Helvetica Neue
+        </p>
+      </div>
+
+      <!-- Spacing -->
+      <div class="spec-card fade-up">
+        <div class="spec-card-icon">▦</div>
+        <h3 class="spec-card-title">安全间距</h3>
+        <div style="padding: 20px 0;">
+          <svg viewBox="0 0 240 160" width="100%" style="max-width: 240px;">
+            <rect x="40" y="30" width="160" height="100" rx="8" fill="none" stroke="#C9A96E" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <rect x="70" y="55" width="100" height="50" rx="4" fill="rgba(201,169,110,0.1)" stroke="#C9A96E" stroke-width="1"/>
+            <text x="120" y="85" text-anchor="middle" font-size="11" fill="#C9A96E" font-weight="600">RaeBo</text>
+            <text x="120" y="140" text-anchor="middle" font-size="9" fill="#999">≥ 1x 图标高度</text>
+            <line x1="40" x2="70" y1="150" y2="150" stroke="#CCC" stroke-width="1"/>
+            <line x1="40" y1="146" x2="40" y2="154" stroke="#CCC" stroke-width="1"/>
+            <line x1="70" y1="146" x2="70" y2="154" stroke="#CCC" stroke-width="1"/>
+          </svg>
+        </div>
+        <p style="font-size: 12px; color: var(--gray); line-height: 1.8;">
+          标志周围应保留不小于图标高度 <strong>1倍</strong> 的清淨空间，确保视觉独立性与识别性。
+        </p>
+      </div>
+
+      <!-- Minimum Size -->
+      <div class="spec-card fade-up">
+        <div class="spec-card-icon">⊡</div>
+        <h3 class="spec-card-title">最小尺寸</h3>
+        <p class="spec-card-content" style="margin-bottom: 20px;">
+          为保证标志的清晰可辨，数字媒介中宽度不应低于 <strong>24px</strong>，印刷媒介中宽度不应低于 <strong>8mm</strong>。
+        </p>
+        <div style="background: var(--off-white); border-radius: 12px; padding: 20px;">
+          <p style="font-size: 11px; color: var(--gray); margin-bottom: 8px;">数字媒介最小尺寸</p>
+          <div style="height: 24px; display: flex; align-items: center;">
+            <div style="width: 24px; height: 24px; background: var(--gold); border-radius: 4px; flex-shrink: 0;"></div>
+            <span style="margin-left: 12px; font-size: 13px; color: var(--dark); font-weight: 600;">24px</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Mockups -->
+  <section class="section mockup-showcase" id="mockups">
+    <div class="section-header fade-up">
+      <p class="section-label">Application Previews</p>
+      <h2 class="section-title">应用展示</h2>
+      <p class="section-desc">品牌视觉在真实场景中的呈现效果预览。</p>
+    </div>
+    <div class="mockup-grid">
+      
+      <div class="mockup-card fade-up" onclick="openModal('assets/images/mockup-1.jpg')">
+        <img class="mockup-card-img" src="assets/images/mockup-1.jpg" alt="Application Preview 1">
+        <div class="mockup-card-body">
+          <h3 class="mockup-card-title">Web 首页应用</h3>
+          <p class="mockup-card-desc">标志在网页头部导航中的应用效果展示</p>
+        </div>
+      </div>
+
+      <div class="mockup-card fade-up" onclick="openModal('assets/images/mockup-2.jpg')">
+        <img class="mockup-card-img" src="assets/images/mockup-2.jpg" alt="Application Preview 2">
+        <div class="mockup-card-body">
+          <h3 class="mockup-card-title">品牌展示页</h3>
+          <p class="mockup-card-desc">标志在品牌宣传页面中的视觉呈现</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Guidelines -->
+  <section class="section guidelines-showcase" id="guidelines">
+    <div class="section-header fade-up">
+      <p class="section-label">Usage Guidelines</p>
+      <h2 class="section-title">使用规范</h2>
+      <p class="section-desc">标志使用中的正确方式与常见错误，确保品牌形象的一致性。</p>
+    </div>
+    <div class="guideline-list">
+      
+      <div class="guideline-item fade-up">
+        <div class="guideline-num">✓</div>
+        <div class="guideline-text">
+          <h4>保持原始比例</h4>
+          <p>缩放标志时始终保持原始宽高比，禁止拉伸、压扁或变形处理。</p>
+        </div>
+      </div>
+
+      <div class="guideline-item fade-up">
+        <div class="guideline-num">✓</div>
+        <div class="guideline-text">
+          <h4>使用授权文件</h4>
+          <p>请使用提供的官方标志文件，禁止重新绘制、修改字形或自行排版。</p>
+        </div>
+      </div>
+
+      <div class="guideline-item fade-up">
+        <div class="guideline-num">✓</div>
+        <div class="guideline-text">
+          <h4>尊重安全间距</h4>
+          <p>标志周围保留足够的清净空间，避免其他视觉元素干扰识别。</p>
+        </div>
+      </div>
+
+      <div class="guideline-item fade-up">
+        <div class="guideline-num">✗</div>
+        <div class="guideline-text">
+          <h4>禁止修改颜色</h4>
+          <p>除规定的四种标准配色外，禁止将标志改为其他颜色或渐变。</p>
+        </div>
+      </div>
+
+      <div class="guideline-item fade-up">
+        <div class="guideline-num">✗</div>
+        <div class="guideline-text">
+          <h4>禁止添加特效</h4>
+          <p>禁止对标志添加阴影、发光、倾斜、扭曲等特效处理。</p>
+        </div>
+      </div>
+
+      <div class="guideline-item fade-up">
+        <div class="guideline-num">✗</div>
+        <div class="guideline-text">
+          <h4>禁止改变排版</h4>
+          <p>禁止更改中英文的相对位置、大小比例或字间距。</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-logo">RaeBo</div>
+    <p>瑞博品牌视觉识别系统 · Brand Identity System</p>
+    <p style="margin-top: 8px; font-size: 11px; opacity: 0.5;">Designed by 雷光 Lightning · All rights reserved</p>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal" onclick="closeModal()">
+    <img id="modal-img" src="" alt="preview">
+  </div>
+
+  <script>
+    // Scroll fade-up animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Nav scroll shadow
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    // Modal
+    function openModal(src) {
+      document.getElementById('modal-img').src = src;
+      document.getElementById('modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Smooth scroll for nav links
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+
+</body>
+</html>
